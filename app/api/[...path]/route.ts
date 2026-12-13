@@ -1,8 +1,6 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {ZodError,z} from 'zod';
 import bcrypt from 'bcryptjs';
-import {mkdir,writeFile} from 'node:fs/promises';
-import path from 'node:path';
 import {rows,exec,transaction} from '@/lib/db';
 import {session,attachSession,protectMutation,requireUser,currentUser,rotateSession,loginAttempt,AppError,randomToken,saveSession,sessionDataLocked,type Session} from '@/lib/security';
 import {catalog,cartLines,product,state,imagePath} from '@/lib/catalog';
@@ -51,9 +49,9 @@ async function handle(request:NextRequest,context:Context){
   }else if(request.method==='POST'){
    protectMutation(request,s);
    if(route==='admin/upload'){
-    const form=await request.formData();const f=form.get('image');if(!(f instanceof File)||f.size>5*1024*1024||f.size<12)throw new AppError('Upload a JPG, PNG or WebP image below 5 MB.');
+    const form=await request.formData();const f=form.get('image');if(!(f instanceof File)||f.size>4*1024*1024||f.size<12)throw new AppError('Upload a JPG, PNG or WebP image below 4 MB.');
     const b=Buffer.from(await f.arrayBuffer());let ext='';if(b.subarray(0,3).equals(Buffer.from([0xff,0xd8,0xff])))ext='jpg';else if(b.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))ext='png';else if(b.toString('ascii',0,4)==='RIFF'&&b.toString('ascii',8,12)==='WEBP')ext='webp';
-    if(!ext)throw new AppError('Invalid image type. SVG and executable files are not accepted.');const name=randomToken()+'.'+ext;const folder=path.join(process.cwd(),'storage','uploads');await mkdir(folder,{recursive:true});await writeFile(path.join(folder,name),b,{flag:'wx'});return reply({image:'/media/'+name},s);
+    if(!ext)throw new AppError('Invalid image type. SVG and executable files are not accepted.');const name=randomToken()+'.'+ext;const mime=ext==='jpg'?'image/jpeg':ext==='png'?'image/png':'image/webp';await exec('INSERT INTO media_assets(name,mime,data) VALUES(?,?,?)',[name,mime,b]);return reply({image:'/media/'+name},s);
    }
    const body=await request.json();
    if(route==='auth/register'){

@@ -32,6 +32,8 @@ The old Apache `/ai%20projects/smartcart-ai/` URL is not the Next.js server. Nex
 
 New supporting tables: `web_sessions` (hashed opaque session IDs with expiry) and `payment_events` (unique Stripe event IDs). Existing PHP bcrypt password hashes beginning `$2y$` remain usable through bcrypt compatibility normalization.
 
+Admin product images are stored in the `media_assets` MySQL table and served by `/media/[file]`, so uploads remain available across serverless deployments. New uploads are limited to 4 MB to fit Vercel's request size limit.
+
 Back up the database before deployment or schema changes using your normal MySQL backup procedure. To revert the application, stop Next.js and restore the previous application checkout; the migration is additive, so existing PHP-compatible tables and records remain. Restore a database backup only if needed and only after confirming which data it would replace.
 
 ## Storefront
@@ -85,6 +87,12 @@ npm start
 Security/domain tests cover PKR rounding, delivery thresholds, checkout input validation, ignored client prices, origin/CSRF rejection, payment amount/currency/order/test-mode checks, unsafe image paths, media traversal rejection and legacy bcrypt compatibility.
 
 The prior PHP test reports in `docs/TEST_RESULTS.json` describe the legacy version only. Do not treat them as proof of the Next.js migration. Current migration checks and execution limits are recorded in `docs/NEXTJS_VALIDATION.md`.
+
+## Vercel deployment
+
+The source repository is `https://github.com/devkasheeai/smartcart-ai`. A public deployment needs a hosted MySQL-compatible database; the computer's local `127.0.0.1` database is reachable only on that computer. TiDB Cloud Starter is the selected demo provider. Create a **MySQL-compatible** Starter instance with a **$0 spending limit**, then configure Vercel's `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_SSL=1`, `APP_URL` and the Stripe **test** secret in the project environment. TiDB Cloud Starter requires TLS for public connections. Keep all credentials out of Git.
+
+Initialize the remote database once with `npm run db:setup` using those remote variables from a trusted terminal. This creates empty tables and demo product seeds; it does not copy local customer or order records. Configure a real `STRIPE_WEBHOOK_SECRET` for the deployed `/api/stripe/webhook` endpoint before relying on asynchronous payment events. Test a hosted checkout end to end before publishing the store as ready for payments.
 
 ## Security and scope
 

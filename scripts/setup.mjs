@@ -1,7 +1,7 @@
 import mysql from 'mysql2/promise';
 import {readFile} from 'node:fs/promises';
 const name=process.env.DB_NAME||'smartcart_ai';if(!/^[a-zA-Z0-9_]+$/.test(name))throw Error('Invalid database name');
-const c=await mysql.createConnection({host:process.env.DB_HOST||'127.0.0.1',port:Number(process.env.DB_PORT||3306),user:process.env.DB_USER||'root',password:process.env.DB_PASSWORD||'',charset:'utf8mb4'});
+const c=await mysql.createConnection({host:process.env.DB_HOST||'127.0.0.1',port:Number(process.env.DB_PORT||3306),user:process.env.DB_USER||'root',password:process.env.DB_PASSWORD||'',ssl:process.env.DB_SSL==='1'?{minVersion:'TLSv1.2',rejectUnauthorized:true}:undefined,charset:'utf8mb4'});
 try{
  const sql=(await readFile(new URL('../database/schema.sql',import.meta.url),'utf8')).replaceAll('smartcart_ai',name);
  for(const statement of sql.split(';').map(s=>s.trim()).filter(Boolean))await c.query(statement);
