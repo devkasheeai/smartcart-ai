@@ -1,0 +1,8 @@
+import {z} from 'zod';
+export const profileSchema=z.object({name:z.string().trim().min(2).max(100)});
+export const loginSchema=z.object({email:z.email().max(190).transform(v=>v.toLowerCase()),password:z.string().min(1).max(200)});
+export const registerSchema=loginSchema.extend({name:z.string().trim().min(2).max(100),password:z.string().min(12).max(72).refine(value=>new TextEncoder().encode(value).length<=72,'Use a password of at most 72 UTF-8 bytes.')});
+export const checkoutSchema=z.object({key:z.string().regex(/^[a-f0-9]{64}$/),payment_method:z.enum(['cod','stripe']),name:z.string().trim().min(2).max(100),email:z.email().max(190),phone:z.string().regex(/^(?:\+92|0)3\d{9}$/),city:z.string().trim().min(2).max(100),address:z.string().trim().min(10).max(1000),postal_code:z.string().regex(/^\d{5}$/),notes:z.string().max(1000).default('')});
+export const productSchema=z.object({id:z.number().int().nonnegative().default(0),name:z.string().trim().min(2).max(160),category:z.string().trim().min(1).max(80),brand:z.string().trim().min(1).max(80),price:z.string().regex(/^\d{1,8}(?:\.\d{1,2})?$/),stock:z.number().int().min(0).max(1000000),description:z.string().max(10000),specs:z.string().max(10000),badge:z.string().max(40).default(''),active:z.boolean(),image:z.string().regex(/^\/(?:assets\/images|media)\/[a-zA-Z0-9_.-]+\.(?:png|jpg|jpeg|webp)$/)});
+export function minor(value:string|number):number{const text=String(value);if(!/^\d+(?:\.\d{1,2})?$/.test(text))throw new Error('Invalid money value');const[whole,fraction='']=text.split('.');const amount=Number(whole)*100+Number(fraction.padEnd(2,'0'));if(!Number.isSafeInteger(amount))throw new Error('Amount out of range');return amount;}
+export const delivery=(sub:number)=>sub===0||sub>=1500000?0:25000;

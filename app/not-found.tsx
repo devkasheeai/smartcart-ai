@@ -1,0 +1,1 @@
+export default function NotFound(){return<main className="container"><section className="empty-state spaced"><h1>This find got away.</h1><p>We could not find that page.</p><a className="button" href="/">Back to SmartCart</a></section></main>;}

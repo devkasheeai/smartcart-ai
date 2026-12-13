@@ -1,0 +1,6 @@
+Options -Indexes
+<FilesMatch "^(\.env|composer\.|README|.*\.sql$)">
+Require all denied
+</FilesMatch>
+RewriteEngine On
+RewriteRule ^(app|config|database|scripts|tests|docs|storage)/ - [F,L]

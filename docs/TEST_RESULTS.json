@@ -1,0 +1,32 @@
+{
+  "checks_passed": 25,
+  "checks": [
+    "Page home",
+    "Page ?page=catalog",
+    "Page ?page=product&id=1",
+    "Page ?page=cart",
+    "Page ?page=finder",
+    "Page ?page=login",
+    "Page admin/",
+    "HTTP protection config/local.php",
+    "HTTP protection config/admin-access.json",
+    "HTTP protection database/schema.sql",
+    "HTTP protection app/bootstrap.php",
+    "HTTP protection scripts/setup.php",
+    "404 route",
+    "Combined category/price filtering",
+    "CSRF rejection",
+    "Oversized quantity rejected",
+    "Customer registration and session",
+    "Customer login",
+    "Wishlist saves product",
+    "Cart server calculates delivery",
+    "Cart quantity update and free-shipping threshold",
+    "Checkout persists order and confirms correct total",
+    "Customer order history",
+    "Order ownership enforced",
+    "Admin role restriction"
+  ],
+  "qa_order": "SC-FA01AB72D7",
+  "notes": "Admin provisioning awaits user approval. QA order retained, do not dispatch."
+}
